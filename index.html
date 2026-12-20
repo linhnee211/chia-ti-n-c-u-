@@ -1,0 +1,1275 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Chia tiền cầu lông</title>
+<meta name="claude:search" content="Công cụ chia tiền sân và tiền cầu lông theo ca 30 phút, tự tính tiền cầu từ số quả đã dùng, theo dõi ai đã trả và ai còn nợ. Công cụ chia tiền sân và tiền cầu lông theo ca 30 phút. Nhập chi phí, số ca, thêm người chơi và chọn ca mỗi người có mặt, trang tự tính số tiền mỗi người phải trả và tạo bảng tổng kết để dán vào nhóm chat. Giao diện hồng pastel và xanh baby blue với họa tiết hình thoi, viền ren, dùng tốt trên điện thoại. Cũng có thể gọi là bill splitter, chia bill sân cầu.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: khung xanh baby blue ôm một tấm nền hồng họa tiết hình thoi; bên trong là các thẻ trắng viền ren xếp dọc, tiêu đề chữ viết tay. Hồng là màu chủ đạo, xanh là màu phụ. */
+:root{
+  --page:#cde9ff; --frame:#9fc4f3; --argyle-base:#fbc2d4; --argyle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='92' viewBox='0 0 56 92'%3E%3Crect width='56' height='92' fill='%23fbc2d4'/%3E%3Cpath d='M28 0 56 46 28 92 0 46z' fill='%23fdd8e3'/%3E%3C/svg%3E");
+  --card:#ffffff; --ink:#4a6fb3; --muted:#5676ad; --line:#d3e5fb; --bg:#f4f9ff; --lace-line:#f6b8cd;
+  --head:#d9708f;
+  --pink:#f9cddb; --strong:#f6a6c2; --on-strong:#5a2540; --rose:#cc577f; --soft:#fde4ec; --soft-ink:#b44d74;
+  /* xanh baby blue: màu phụ (giữ tên token cũ để các thành phần dùng lại) */
+  --lav:#e4f0ff; --lav-ink:#4a6fb3; --sky:#dcecff; --sky-ink:#456aae; --peach:#d3e6ff; --peach-ink:#3f63a6;
+  --mint:#fde0ea; --mint-ink:#b44d74;
+  --ok:#4a6fb3; --ok-bg:#e4f0ff; --warn:#b2405f; --warn-bg:#fde0ea;
+  --a1:#fcd3e0; --a2:#d8e9ff; --a3:#f9c3d5; --a4:#e6f1ff; --a5:#fde0ea;
+  --b1:#f6a6c2; --b2:#8fb8ee; --b3:#f9c3d5; --b4:#b5d3f7; --b5:#ec8fb1;
+  --spark:#f9a6dc;
+  --shadow:0 6px 18px rgba(86,128,196,.15);
+  --f-display:"Baloo 2","Nunito",system-ui,sans-serif;
+  --f-script:"Dancing Script","Segoe Script","Brush Script MT",cursive;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page:#17213a; --frame:#3f5f99; --argyle-base:#3b2733; --argyle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='92' viewBox='0 0 56 92'%3E%3Crect width='56' height='92' fill='%233b2733'/%3E%3Cpath d='M28 0 56 46 28 92 0 46z' fill='%2346303d'/%3E%3C/svg%3E");
+    --card:#25304a; --ink:#d6e5ff; --muted:#9db6e0; --line:#394a6b; --bg:#1d2740; --lace-line:#7a4a62;
+    --head:#ffb3cb;
+    --pink:#e9a3bc; --strong:#f2a9c3; --on-strong:#3a1a28; --rose:#ffb3cb; --soft:#43303e; --soft-ink:#f6bfd3;
+    --lav:#2c3d60; --lav-ink:#cfe0ff; --sky:#2c3d60; --sky-ink:#cfe0ff; --peach:#34486f; --peach-ink:#d6e5ff;
+    --mint:#4a3040; --mint-ink:#ffc1d4;
+    --ok:#cfe0ff; --ok-bg:#2c3d60; --warn:#ffb3cb; --warn-bg:#4f2f3b;
+    --a1:#5a3a4c; --a2:#2f4468; --a3:#6a4358; --a4:#2a3b5d; --a5:#563848;
+    --b1:#e58fae; --b2:#6f9be0; --b3:#eea9c0; --b4:#4f7fc7; --b5:#d9708f;
+    --spark:#f6a0d6;
+    --shadow:0 6px 18px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#17213a; --frame:#3f5f99; --argyle-base:#3b2733; --argyle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='92' viewBox='0 0 56 92'%3E%3Crect width='56' height='92' fill='%233b2733'/%3E%3Cpath d='M28 0 56 46 28 92 0 46z' fill='%2346303d'/%3E%3C/svg%3E");
+  --card:#25304a; --ink:#d6e5ff; --muted:#9db6e0; --line:#394a6b; --bg:#1d2740; --lace-line:#7a4a62;
+  --head:#ffb3cb;
+  --pink:#e9a3bc; --strong:#f2a9c3; --on-strong:#3a1a28; --rose:#ffb3cb; --soft:#43303e; --soft-ink:#f6bfd3;
+  --lav:#2c3d60; --lav-ink:#cfe0ff; --sky:#2c3d60; --sky-ink:#cfe0ff; --peach:#34486f; --peach-ink:#d6e5ff;
+  --mint:#4a3040; --mint-ink:#ffc1d4;
+  --ok:#cfe0ff; --ok-bg:#2c3d60; --warn:#ffb3cb; --warn-bg:#4f2f3b;
+  --a1:#5a3a4c; --a2:#2f4468; --a3:#6a4358; --a4:#2a3b5d; --a5:#563848;
+  --b1:#e58fae; --b2:#6f9be0; --b3:#eea9c0; --b4:#4f7fc7; --b5:#d9708f;
+  --spark:#f6a0d6;
+  --shadow:0 6px 18px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  background:var(--page); color:var(--ink); font-family:var(--f-body); font-size:15px; line-height:1.5;
+  padding-block:14px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{position:relative;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:30px;padding:30px 16px 28px;border:3px solid var(--frame);border-radius:22px;background-color:var(--argyle-base);background-image:var(--argyle);background-size:56px 92px}
+/* thẻ trắng viền ren: các nửa vòng tròn nhỏ quanh mép + đường may đứt nét bên trong */
+.card{position:relative;isolation:isolate;background:var(--card);border-radius:8px;padding:20px 16px;min-width:0;outline:1.5px dashed var(--lace-line);outline-offset:-7px}
+.card::before{content:"";position:absolute;inset:-8px;z-index:-1;pointer-events:none;background:
+  radial-gradient(circle at 8px 8px,var(--card) 6.2px,transparent 6.8px) 0 0/16px 8px repeat-x,
+  radial-gradient(circle at 8px 0,var(--card) 6.2px,transparent 6.8px) 0 100%/16px 8px repeat-x,
+  radial-gradient(circle at 8px 8px,var(--card) 6.2px,transparent 6.8px) 0 0/8px 16px repeat-y,
+  radial-gradient(circle at 0 8px,var(--card) 6.2px,transparent 6.8px) 100% 0/8px 16px repeat-y}
+.top{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:26px}
+.bow{position:absolute;left:-16px;top:-22px;width:78px;height:60px;pointer-events:none;z-index:2;overflow:visible}
+.logo{width:54px;height:54px;border-radius:50%;background:var(--soft);border:2px solid var(--pink);display:grid;place-items:center;animation:bob 4.5s ease-in-out infinite;margin-bottom:6px}
+.spark{position:absolute;color:var(--spark);animation:tw 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes tw{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes bob{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-3px)}}
+h1{font-family:var(--f-script);font-weight:700;font-size:2.35rem;line-height:1.05;margin:0;color:var(--head);text-wrap:balance}
+.top p{margin:4px 0 0;color:var(--ink);font-size:.95rem;font-weight:700}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.tags span{font-size:.72rem;font-weight:800;padding:2px 10px;border-radius:999px}
+.tags .t1{background:var(--lav);color:var(--lav-ink)}
+.tags .t2{background:var(--soft);color:var(--soft-ink)}
+h2{font-family:var(--f-script);font-weight:700;font-size:1.55rem;line-height:1.1;margin:0 0 14px;display:flex;align-items:center;gap:10px;color:var(--head)}
+h2 small{font-family:var(--f-body);font-weight:700;font-size:.8rem;color:var(--muted)}
+.ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+.ic svg{width:17px;height:17px}
+.banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--lav);color:var(--lav-ink);border-radius:18px;padding:10px 14px;font-size:.88rem;font-weight:600}
+.banner span{flex:1 1 200px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.btn{border:0;border-radius:999px;padding:9px 16px;font-weight:800;background:var(--strong);color:var(--on-strong)}
+.btn.ghost{background:var(--soft);color:var(--soft-ink)}
+.btn.lav{background:var(--card);color:var(--lav-ink);border:1px solid currentColor}
+.btn.small{padding:6px 12px;font-size:.82rem}
+.btn:active{transform:scale(.97)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px}
+label.f,div.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.82rem;color:var(--muted);min-width:0}
+.inp{display:flex;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:0 12px;min-width:0}
+.inp:focus-within{border-color:var(--strong)}
+.inp input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:800;font-size:1.05rem;padding:10px 0;outline:0;font-variant-numeric:tabular-nums}
+.pv{min-height:1.2em;font-weight:800;color:var(--rose);font-variant-numeric:tabular-nums}
+.inp i{font-style:normal;color:var(--muted);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-top:14px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);color:var(--soft-ink);font-size:1.3rem;font-weight:800;line-height:1}
+.stepper output{min-width:64px;text-align:center;font-family:var(--f-display);font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.85rem}
+.chip[aria-pressed="true"]{background:var(--strong);color:var(--on-strong);border-color:var(--rose)}
+.info{margin:14px 0 0;padding:10px 14px;border-radius:14px;background:var(--soft);color:var(--soft-ink);font-weight:700;font-size:.9rem}
+.info b{font-variant-numeric:tabular-nums}
+.add{display:flex;gap:8px}
+.add .inp{flex:1}
+.add .inp input{font-weight:700;font-size:1rem}
+.members{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.members .lbl{font-size:.8rem;font-weight:700;color:var(--muted)}
+.mem{display:inline-flex;align-items:center;border-radius:999px;background:var(--lav);color:var(--lav-ink);font-weight:700;font-size:.85rem}
+.mem button{border:0;background:transparent;padding:5px 4px 5px 12px;font-weight:700}
+.mem button.x{padding:5px 10px 5px 4px;opacity:.65}
+#players{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.empty{padding:18px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:18px;font-weight:600}
+.pl{border:1.5px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.pl-top{display:flex;align-items:center;gap:10px;min-width:0}
+.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:1.1rem;color:var(--ink)}
+.pl-name{flex:1;min-width:0;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--ink);font:inherit;font-weight:800;font-size:1.05rem;padding:2px 0}
+.pl-name:focus{border-bottom-color:var(--strong);outline:0}
+.amt{font-family:var(--f-display);font-weight:700;font-size:1.2rem;color:var(--rose);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.sub{display:block;font-family:var(--f-body);font-size:.75rem;font-weight:700;color:var(--muted)}
+.rm{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:1.1rem}
+.rm:hover{background:var(--soft)}
+.range{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:.85rem;font-weight:700;color:var(--muted)}
+.range select{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:800;border-radius:10px;padding:5px 6px}
+.range .btn{margin-left:auto}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+.slot{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;line-height:1.15;color:var(--muted)}
+.slot b{font-family:var(--f-display);font-size:1rem;color:var(--ink)}
+.slot span{font-size:.7rem;font-weight:700;font-variant-numeric:tabular-nums}
+.slot[aria-pressed="true"]{background:var(--strong);border-color:var(--strong);color:#4d2035}
+.slot[aria-pressed="true"] b{color:#4d2035}
+.warn{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--warn-bg);color:var(--warn);font-weight:700;font-size:.88rem}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.sum div{background:var(--soft);border-radius:16px;padding:8px 10px;min-width:0}
+.sum small{display:block;font-size:.72rem;font-weight:700;color:var(--soft-ink)}
+.sum b{font-family:var(--f-display);font-size:.98rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{overflow-x:auto;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:4px 8px 6px;white-space:nowrap}
+td{padding:7px 8px;border-top:1px dashed var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+td small{display:block;color:var(--muted);font-weight:600;font-size:.75rem;overflow-wrap:anywhere}
+tr.none td{background:var(--warn-bg);color:var(--warn)}
+.final{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+.final .fin{border-radius:16px;background:var(--bg);overflow:hidden}
+.final .row1{display:flex;align-items:center;gap:10px;padding:8px 12px}
+.final .av{width:32px;height:32px;font-size:.95rem}
+.final .nm{flex:1;min-width:0;font-weight:800;overflow-wrap:anywhere}
+.final .nm small{display:block;font-weight:700;font-size:.75rem;color:var(--muted)}
+.final .v{font-family:var(--f-display);font-weight:700;font-size:1.25rem;color:var(--rose);font-variant-numeric:tabular-nums}
+.check{margin:0 0 14px;padding:8px 14px;border-radius:14px;font-weight:700;font-size:.85rem;background:var(--ok-bg);color:var(--ok)}
+.check.off{background:var(--warn-bg);color:var(--warn)}
+.opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;font-size:.85rem;font-weight:700;color:var(--muted)}
+textarea{width:100%;min-height:150px;resize:vertical;border:2px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);font:inherit;font-size:.88rem;padding:10px 12px}
+.share-actions{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.hint{font-size:.8rem;color:var(--muted);font-weight:600}
+.foot{align-self:center;margin:0;text-align:center;background:var(--card);color:var(--muted);font-size:.78rem;font-weight:700;padding:6px 16px;border-radius:999px}
+.qrbtn{flex:none;border:1.5px solid var(--strong);background:transparent;color:var(--rose);border-radius:999px;padding:4px 12px;font-weight:800;font-size:.82rem}
+.qrbtn[aria-expanded="true"]{background:var(--strong);color:var(--on-strong)}
+.qrbox{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;padding:6px 12px 14px}
+.qrimg{width:210px;max-width:100%;background:#fff;border-radius:14px;padding:6px;line-height:0;border:1px solid var(--line)}
+.qrimg svg{width:100%;height:auto;display:block}
+.qrinfo{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:.88rem;font-weight:700}
+.qrinfo b{font-family:var(--f-display);font-size:1.35rem;color:var(--rose);font-variant-numeric:tabular-nums}
+.qrinfo span{overflow-wrap:anywhere;color:var(--muted)}
+.qrinfo .share-actions{margin-top:8px}
+.sel{width:100%;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:800;font-size:1rem;border-radius:14px;padding:11px 10px;min-width:0}
+.sel:focus{border-color:var(--strong)}
+.bank-hint{margin:12px 0 0}
+.sum div:nth-child(2){background:var(--lav)}
+.sum div:nth-child(2) small{color:var(--lav-ink)}
+.sum div:nth-child(3){background:var(--mint)}
+.sum div:nth-child(3) small{color:var(--mint-ink)}
+.rc-head{display:flex;justify-content:space-between;gap:8px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px dashed var(--line);font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--muted)}
+.sub-h{font-family:var(--f-script);font-size:1.3rem;font-weight:700;margin:2px 0 8px;color:var(--head)}
+.strips{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.strip-row,.strip-ticks{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center}
+.sn{font-weight:800;font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;height:16px}
+.strip i{border-radius:6px;background:var(--line);opacity:.8}
+.strip i.on{background:var(--c);opacity:1}
+.tk{display:flex;justify-content:space-between;font-size:.7rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.lead{margin:0 0 10px;font-weight:700;font-size:.88rem;color:var(--muted)}
+.vs{display:inline-block;white-space:nowrap;margin-top:2px;font-style:normal;font-weight:800;font-size:.7rem;padding:1px 9px;border-radius:999px}
+.vs.down{background:var(--mint);color:var(--mint-ink)}
+.vs.up{background:var(--peach);color:var(--peach-ink)}
+.vs.same{background:var(--lav);color:var(--lav-ink)}
+.cost-block{margin-bottom:16px;padding-bottom:16px;border-bottom:2px dashed var(--line)}
+.cb-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;margin-bottom:8px}
+.cb-title{font-weight:800;font-size:.92rem;color:var(--muted)}
+.seg{display:flex;gap:2px;padding:2px;background:var(--bg);border:1.5px solid var(--line);border-radius:999px}
+.seg-b{border:0;background:transparent;border-radius:999px;padding:4px 11px;font-weight:800;font-size:.76rem;color:var(--muted)}
+.seg-b[aria-pressed="true"]{background:var(--strong);color:var(--on-strong)}
+.counter{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px}
+.calc-note{margin:10px 0 0;padding:6px 12px;border-radius:12px;background:var(--soft);color:var(--soft-ink);font-weight:700;font-size:.84rem}
+.prog{margin:0 0 12px;padding:10px 12px;border-radius:16px;background:var(--bg)}
+.prog-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font-variant-numeric:tabular-nums}
+.prog-top b{white-space:nowrap}
+.prog-top b{font-family:var(--f-display);font-size:1.1rem;color:var(--rose)}
+.prog-top span{color:var(--muted);font-weight:700;font-size:.85rem}
+.bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:var(--w);background:var(--strong);border-radius:999px}
+.prog small{font-weight:700;color:var(--muted);font-size:.8rem}
+.final .row2{display:flex;align-items:center;gap:8px;padding:0 12px 10px 54px}
+.final .row2 .qrbtn{margin-left:auto}
+.final .fin.done .nm,.final .fin.done .v{opacity:.55}
+.paid{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:3px 12px;font-weight:800;font-size:.76rem;color:var(--muted)}
+.paid[aria-pressed="true"]{background:var(--lav);border-color:var(--lav-ink);color:var(--lav-ink)}
+.clearpl{align-self:flex-start}
+.hist-sec{margin:0 0 16px}
+.debt{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--bg);margin-bottom:6px}
+.debt .nm{flex:1;min-width:0;font-weight:800;overflow-wrap:anywhere}
+.debt .nm small{display:block;font-size:.74rem;color:var(--muted);font-weight:700}
+.debt .v{font-family:var(--f-display);font-weight:700;color:var(--rose);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hs{border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.hs.cur{border-color:var(--strong)}
+.hs-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;font-weight:800;font-size:.9rem}
+.hs-head small{color:var(--muted);font-weight:700;font-size:.78rem}
+.hchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.hchip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font-weight:700;font-size:.78rem;font-variant-numeric:tabular-nums}
+.hchip[aria-pressed="true"]{background:var(--lav);border-color:var(--lav-ink);color:var(--lav-ink)}
+.hs-act{display:flex;gap:8px;flex-wrap:wrap}
+.pl-adv{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.advbadge{border-radius:999px;padding:3px 12px;font-weight:800;font-size:.76rem;background:var(--soft);color:var(--soft-ink);border:1.5px solid var(--strong)}
+.hchip.adv{background:var(--soft);border-color:var(--strong);color:var(--soft-ink);display:inline-block}
+.roomhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 12px;flex-wrap:wrap}
+.rname{display:block;font-family:var(--f-display);font-size:1.15rem;color:var(--ink)}
+.rcode{font-size:.82rem;font-weight:700;color:var(--muted)}
+.rcode b{font-family:var(--f-display);letter-spacing:.12em;color:var(--rose);font-size:1rem}
+.rstat{font-size:.76rem;font-weight:800;padding:3px 12px;border-radius:999px;background:var(--lav);color:var(--lav-ink)}
+.rstat.err{background:var(--warn-bg);color:var(--warn)}
+.rstat.saving{background:var(--soft);color:var(--soft-ink)}
+.roomform{margin-top:12px}
+.roomform .share-actions{margin-top:12px}
+body.viewer #costCard,body.viewer #plCard,body.viewer #bankCard,body.viewer #histCard,body.viewer #sampleBanner,body.viewer .hostonly{display:none!important}
+body.viewer:not(.ready) #resCard,body.viewer:not(.ready) .foot{display:none}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}.logo,.spark{animation:none}}
+@media (max-width:380px){.sum{grid-template-columns:1fr 1fr}.sum div:last-child{grid-column:1/-1}}
+</style>
+
+<main class="wrap">
+  <svg class="spark" style="left:3px;top:11%;width:16px;height:16px;animation-delay:-0.4s" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c.7 6.4 4.6 10.3 11 11-6.4.7-10.3 4.6-11 11-.7-6.4-4.6-10.3-11-11 6.4-.7 10.3-4.6 11-11z"/></svg>
+  <svg class="spark" style="right:3px;top:23%;width:20px;height:20px;animation-delay:-1.5s" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c.7 6.4 4.6 10.3 11 11-6.4.7-10.3 4.6-11 11-.7-6.4-4.6-10.3-11-11 6.4-.7 10.3-4.6 11-11z"/></svg>
+  <svg class="spark" style="left:2px;top:47%;width:22px;height:22px;animation-delay:-2.2s" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c.7 6.4 4.6 10.3 11 11-6.4.7-10.3 4.6-11 11-.7-6.4-4.6-10.3-11-11 6.4-.7 10.3-4.6 11-11z"/></svg>
+  <svg class="spark" style="right:4px;top:64%;width:15px;height:15px;animation-delay:-0.9s" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c.7 6.4 4.6 10.3 11 11-6.4.7-10.3 4.6-11 11-.7-6.4-4.6-10.3-11-11 6.4-.7 10.3-4.6 11-11z"/></svg>
+  <svg class="spark" style="left:5px;top:82%;width:14px;height:14px;animation-delay:-1.9s" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c.7 6.4 4.6 10.3 11 11-6.4.7-10.3 4.6-11 11-.7-6.4-4.6-10.3-11-11 6.4-.7 10.3-4.6 11-11z"/></svg>
+  <svg class="spark" style="right:2px;bottom:3%;width:18px;height:18px;animation-delay:-2.7s" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1c.7 6.4 4.6 10.3 11 11-6.4.7-10.3 4.6-11 11-.7-6.4-4.6-10.3-11-11 6.4-.7 10.3-4.6 11-11z"/></svg>
+  <header class="top card">
+    <svg class="bow" viewBox="0 0 120 92" fill="#fdd3e0" stroke="#c4577c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M60 42C44 14 12 12 10 40c-1 22 32 18 50 4z"/>
+      <path d="M60 42C76 14 108 12 110 40c1 22-32 18-50 4z"/>
+      <path d="M56 48C50 66 44 80 36 90M64 48c6 18 14 30 22 40" fill="none"/>
+      <ellipse cx="60" cy="43" rx="7" ry="6"/>
+    </svg>
+    <div class="logo" aria-hidden="true">
+      <svg width="36" height="36" viewBox="0 0 34 34" fill="none">
+        <path d="M17 31c-3.3 0-5.6-1.6-5.6-3.6 0-.9.4-1.5 1-2l9.2-9.2 3.6 3.6-5.2 9.2c-.5.9-1.7 2-3 2z" fill="#f4a9c2"/>
+        <path d="M13.2 25.2 6 18c-1.6-1.6-1.6-4.2 0-5.8l3.4-3.4c1.6-1.6 4.2-1.6 5.8 0l7.2 7.2" stroke="#ae4f77" stroke-width="1.8" fill="#fff" fill-opacity=".75"/>
+        <path d="M15.5 14.5 22 21M11 19l6.5 6.5M9.5 11.5l11 11" stroke="#ae4f77" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="26.5" cy="7.5" r="3" fill="#fbd9e4" stroke="#ae4f77" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <h1>Chia tiền cầu lông</h1>
+    <p>Đánh bao lâu, trả bấy nhiêu.</p>
+    <div class="tags"><span class="t1">Chia theo ca</span><span class="t2">Có QR chuyển khoản</span></div>
+  </header>
+
+  <section class="card" id="roomCard" aria-labelledby="h-room">
+    <h2 id="h-room"><span class="ic" style="background:var(--peach);color:var(--peach-ink)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>Phòng chia sẻ</h2>
+    <div id="roomBox"></div>
+  </section>
+
+  <div class="banner" id="sampleBanner" hidden>
+    <span>Đang hiện dữ liệu mẫu. Bạn sửa thoải mái hoặc xóa đi để nhập buổi của mình.</span>
+    <button type="button" class="btn lav small" id="clearSample">Xóa dữ liệu mẫu</button>
+  </div>
+
+  <section class="card" id="costCard" aria-labelledby="h-cost">
+    <h2 id="h-cost"><span class="ic" style="background:var(--mint);color:var(--mint-ink)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M9 10h6M9 14h6"/></svg></span>Chi phí buổi đánh</h2>
+    <div class="cost-block">
+      <div class="cb-head"><span class="cb-title">Tiền sân</span>
+        <div class="seg" role="group" aria-label="Cách tính tiền sân"><button type="button" class="seg-b" data-cm="manual" aria-pressed="true">Nhập tổng</button><button type="button" class="seg-b" data-cm="rate" aria-pressed="false">Theo giờ</button></div>
+      </div>
+      <div id="courtManual">
+        <label class="f" for="court"><span class="inp"><input id="court" aria-label="Tiền sân" inputmode="numeric" autocomplete="off" placeholder="0"><i>đ</i></span>
+        <small class="pv" data-pv="court"></small></label>
+      </div>
+      <div id="courtRate" hidden>
+        <div class="fields">
+          <label class="f" for="rate">Giá sân mỗi giờ
+            <span class="inp"><input id="rate" inputmode="numeric" autocomplete="off" placeholder="0"><i>đ</i></span>
+            <small class="pv" data-pv="rate"></small>
+          </label>
+          <div class="f"><span id="courtsLbl">Số sân đặt</span>
+            <div class="stepper" role="group" aria-labelledby="courtsLbl"><button type="button" id="courtsMinus" aria-label="Bớt một sân">−</button><output id="courtsVal" aria-live="polite">1</output><button type="button" id="courtsPlus" aria-label="Thêm một sân">+</button></div>
+          </div>
+        </div>
+        <p class="calc-note" id="courtCalc"></p>
+      </div>
+    </div>
+    <div class="cost-block">
+      <div class="cb-head"><span class="cb-title">Tiền cầu</span>
+        <div class="seg" role="group" aria-label="Cách tính tiền cầu"><button type="button" class="seg-b" data-sm="manual" aria-pressed="false">Nhập tổng</button><button type="button" class="seg-b" data-sm="count" aria-pressed="true">Đếm quả cầu</button></div>
+      </div>
+      <div id="shuttleManual" hidden>
+        <label class="f" for="shuttle"><span class="inp"><input id="shuttle" aria-label="Tiền cầu" inputmode="numeric" autocomplete="off" placeholder="0"><i>đ</i></span>
+        <small class="pv" data-pv="shuttle"></small></label>
+      </div>
+      <div id="shuttleCount">
+        <div class="fields">
+          <label class="f" for="tubePrice">Giá một ống cầu
+            <span class="inp"><input id="tubePrice" inputmode="numeric" autocomplete="off" placeholder="0"><i>đ</i></span>
+            <small class="pv" data-pv="tubePrice"></small>
+          </label>
+          <label class="f" for="perTube">Số quả mỗi ống
+            <span class="inp"><input id="perTube" inputmode="numeric" autocomplete="off" placeholder="12" style="font-size:1rem"><i>quả</i></span>
+          </label>
+        </div>
+        <div class="counter">
+          <span class="cb-title" id="usedLbl">Đã dùng</span>
+          <div class="stepper" role="group" aria-labelledby="usedLbl"><button type="button" id="usedMinus" aria-label="Bớt một quả">−</button><output id="usedVal" aria-live="polite">0</output><button type="button" id="usedPlus" aria-label="Thêm một quả">+</button></div>
+          <button type="button" class="chip" id="usedTube">+1 ống</button>
+        </div>
+        <p class="calc-note" id="shuttleCalc"></p>
+      </div>
+    </div>
+    <div class="fields">
+      <label class="f" for="other">Khác (nước, gửi xe)
+        <span class="inp"><input id="other" inputmode="numeric" autocomplete="off" placeholder="0"><i>đ</i></span>
+        <small class="pv" data-pv="other"></small>
+      </label>
+    </div>
+    <div class="row">
+      <label class="f" for="start" style="flex:0 0 auto">Giờ bắt đầu
+        <span class="inp"><input id="start" type="time" value="18:00" style="font-size:1rem"></span>
+      </label>
+      <div class="f" style="flex:0 0 auto">
+        <span id="slotLbl">Số ca (30 phút/ca)</span>
+        <div class="stepper" role="group" aria-labelledby="slotLbl">
+          <button type="button" id="slotMinus" aria-label="Bớt một ca">−</button>
+          <output id="slotVal" aria-live="polite">4</output>
+          <button type="button" id="slotPlus" aria-label="Thêm một ca">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="chips" id="presets" style="margin-top:12px" aria-label="Chọn nhanh thời lượng"></div>
+    <p class="info" id="costInfo"></p>
+  </section>
+
+  <section class="card" id="plCard" aria-labelledby="h-pl">
+    <h2 id="h-pl"><span class="ic" style="background:var(--lav);color:var(--lav-ink)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.3"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M15 14.5c2.7-.3 5 1.4 5 4"/></svg></span>Người chơi <small id="plCount"></small></h2>
+    <form class="add" id="addForm" autocomplete="off">
+      <label class="inp" for="newName" style="flex:1">
+        <input id="newName" placeholder="Nhập tên rồi bấm Thêm" maxlength="24" aria-label="Tên người chơi">
+      </label>
+      <button class="btn" type="submit">Thêm</button>
+    </form>
+    <div class="members" id="members"></div>
+    <div id="players"></div>
+  </section>
+
+  <section class="card" id="bankCard" aria-labelledby="h-bank">
+    <h2 id="h-bank"><span class="ic" style="background:var(--soft);color:var(--soft-ink)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span>Nhận tiền chuyển khoản <small>(VietQR)</small></h2>
+    <div class="fields">
+      <label class="f" for="bank">Ngân hàng
+        <select id="bank" class="sel"></select>
+      </label>
+      <label class="f" for="bin" id="binWrap" hidden>Mã BIN ngân hàng (6 số)
+        <span class="inp"><input id="bin" inputmode="numeric" autocomplete="off" placeholder="970436" maxlength="6"></span>
+      </label>
+      <label class="f" for="acc">Số tài khoản
+        <span class="inp"><input id="acc" inputmode="numeric" autocomplete="off" placeholder="0123456789" maxlength="19"></span>
+      </label>
+      <label class="f" for="accName">Tên chủ tài khoản
+        <span class="inp"><input id="accName" autocomplete="off" placeholder="NGUYEN VAN A" maxlength="40" style="font-size:1rem"></span>
+      </label>
+      <label class="f" for="notePre">Nội dung chuyển khoản
+        <span class="inp"><input id="notePre" autocomplete="off" placeholder="Cau long" maxlength="12" style="font-size:1rem"></span>
+      </label>
+    </div>
+    <p class="info bank-hint" id="bankHint"></p>
+    <p class="hint" id="bankPayer" style="margin:8px 0 0"></p>
+    <label class="f" for="payerSel" style="margin-top:12px">Ai ứng tiền sân? (cả nhóm chuyển cho người này)
+      <select id="payerSel" class="sel"></select>
+    </label>
+  </section>
+
+  <section class="card receipt" id="resCard" aria-labelledby="h-res">
+    <h2 id="h-res"><span class="ic" style="background:var(--mint);color:var(--mint-ink)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></span>Kết quả</h2>
+    <div id="results"></div>
+  </section>
+
+  <section class="card" id="histCard" aria-labelledby="h-hist">
+    <h2 id="h-hist"><span class="ic" style="background:var(--lav);color:var(--lav-ink)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M9 8h6"/></svg></span>Sổ ghi chép <small id="histCount"></small></h2>
+    <div id="history"></div>
+  </section>
+
+  <button type="button" class="btn ghost small hostonly" id="resetAll" style="align-self:center">Đặt lại toàn bộ</button>
+  <p class="foot" id="footTxt">Dữ liệu được nhớ trên máy bạn. Muốn cả nhóm cùng xem thì tạo phòng ở trên.</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+// <calc>
+function calc(total, slots, players, unit) {
+  const slotCost = total / slots;
+  const per = [], cnt = [];
+  for (let s = 0; s < slots; s++) {
+    const n = players.filter(p => p.on[s]).length;
+    cnt.push(n);
+    per.push(n ? slotCost / n : 0);
+  }
+  const exact = players.map(p => p.on.reduce((a, v, s) => a + (v ? per[s] : 0), 0));
+  const collected = cnt.reduce((a, n) => a + (n ? slotCost : 0), 0);
+  let final;
+  if (unit > 0) {
+    const totalUnits = Math.round(collected / unit);
+    const base = exact.map(x => Math.floor(x / unit + 1e-9));
+    let left = totalUnits - base.reduce((a, b) => a + b, 0);
+    const order = exact.map((x, i) => [x / unit - base[i], i]).sort((a, b) => b[0] - a[0]);
+    for (let k = 0; left > 0 && order.length; k++, left--) base[order[k % order.length][1]]++;
+    final = base.map(b => b * unit);
+  } else {
+    final = exact.map(x => Math.round(x));
+  }
+  return { slotCost, per, cnt, exact, collected, final };
+}
+// </calc>
+
+// <vietqr>
+function asciiText(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function crc16(str) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+const tlv = (id, v) => id + String(v.length).padStart(2, '0') + v;
+function vietqr(bin, acc, amount, note) {
+  const merchant = tlv('00', 'A000000727') + tlv('01', tlv('00', bin) + tlv('01', acc)) + tlv('02', 'QRIBFTTA');
+  let p = tlv('00', '01') + tlv('01', amount > 0 ? '12' : '11') + tlv('38', merchant) + tlv('53', '704');
+  if (amount > 0) p += tlv('54', String(Math.round(amount)));
+  p += tlv('58', 'VN');
+  if (note) p += tlv('62', tlv('08', note));
+  p += '6304';
+  return p + crc16(p);
+}
+// </vietqr>
+
+(function () {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const plain = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const fmt = n => plain(n) + 'đ';
+  const KEY = 'bm_state_v1', MKEY = 'bm_members_v1';
+  const MAXSLOT = 12;
+  let uid = 1;
+  let VIEW = false, ROOM = null, applying = false;
+
+  const S = { court: 280000, shuttle: 120000, other: 0, slots: 4, start: '18:00', round: 100, sample: true, courtMode: 'manual', rate: 120000, courts: 1, shuttleMode: 'count', tubePrice: 360000, perTube: 12, used: 4, sessionId: null, bank: { bin: '', binCustom: '', acc: '', name: '', note: 'Cau long' }, players: [] };
+  let members = [];
+  let openQr = null;
+  let lastR = null;
+  const BANKS = [['Vietcombank', '970436'], ['VietinBank', '970415'], ['BIDV', '970418'], ['Agribank', '970405'], ['Techcombank', '970407'], ['MB Bank', '970422'], ['ACB', '970416'], ['VPBank', '970432'], ['TPBank', '970423'], ['Sacombank', '970403'], ['HDBank', '970437'], ['VIB', '970441'], ['SHB', '970443'], ['OCB', '970448'], ['MSB', '970426'], ['SeABank', '970440'], ['Eximbank', '970431'], ['LPBank', '970449'], ['Nam A Bank', '970428'], ['Bac A Bank', '970409'], ['ABBank', '970425'], ['VietBank', '970433'], ['SCB', '970429'], ['Viet Capital Bank', '970454'], ['PVcomBank', '970412'], ['Kienlongbank', '970452'], ['Bao Viet Bank', '970438'], ['DongA Bank', '970406'], ['NCB', '970419'], ['PG Bank', '970430'], ['Saigonbank', '970400'], ['Shinhan Bank', '970424'], ['Woori Bank', '970457'], ['Cake', '546034'], ['Ubank', '546035'], ['Timo', '963388'], ['Viettel Money', '971005'], ['VNPT Money', '971011']];
+
+  const mk = (name, on) => ({ id: uid++, name, on, paid: false, adv: false });
+  const sample = () => [
+    mk('An', [true, true, true, true]),
+    mk('Bình', [true, true, true, true]),
+    mk('Cường', [true, true, true, false]),
+    mk('Dũng', [true, true, false, false])
+  ];
+
+  function applyState(d) {
+    Object.assign(S, d);
+    if (!d.shuttleMode) { S.courtMode = 'manual'; S.shuttleMode = 'manual'; }
+    S.players = d.players.map(p => { const o = mk(String(p.name || ''), (p.on || []).map(Boolean)); o.paid = !!p.paid; o.adv = !!p.adv; return o; });
+    S.players.forEach(p => fit(p, S.slots));
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && Array.isArray(d.players)) { applyState(d); return; }
+      }
+    } catch (e) {}
+    S.players = sample();
+  }
+  function loadMembers() {
+    try { const m = JSON.parse(localStorage.getItem(MKEY)); if (Array.isArray(m)) members = m.filter(x => typeof x === 'string'); } catch (e) {}
+  }
+  function serial() {
+    return { court: S.court, shuttle: S.shuttle, other: S.other, slots: S.slots, start: S.start, round: S.round, sample: S.sample, courtMode: S.courtMode, rate: S.rate, courts: S.courts, shuttleMode: S.shuttleMode, tubePrice: S.tubePrice, perTube: S.perTube, used: S.used, sessionId: S.sessionId, bank: S.bank, players: S.players.map(p => ({ name: p.name, on: p.on, paid: !!p.paid, adv: !!p.adv })) };
+  }
+  function save() {
+    if (VIEW) return;
+    try { localStorage.setItem(KEY, JSON.stringify(serial())); } catch (e) {}
+    schedulePush();
+  }
+  function saveMembers() { try { localStorage.setItem(MKEY, JSON.stringify(members)); } catch (e) {} }
+  function touch() { S.sample = false; $('#sampleBanner').hidden = true; }
+
+  function fit(p, n) {
+    const last = p.on.length ? p.on[p.on.length - 1] : true;
+    p.on = Array.from({ length: n }, (_, i) => i < p.on.length ? p.on[i] : last);
+  }
+  function setSlots(n) {
+    n = Math.max(1, Math.min(MAXSLOT, n));
+    S.slots = n;
+    S.players.forEach(p => fit(p, n));
+  }
+
+  const toMin = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : 18 * 60; };
+  const hhmm = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const tAt = i => hhmm(toMin(S.start) + 30 * i);
+  const hoursText = n => (n % 2 ? String(n / 2).replace('.', ',') : String(n / 2)) + ' giờ';
+  const effCourt = () => S.courtMode === 'rate' ? Math.round(S.rate * Math.max(1, S.courts) * S.slots / 2) : S.court;
+  const perShuttle = () => S.perTube > 0 ? S.tubePrice / S.perTube : 0;
+  const effShuttle = () => S.shuttleMode === 'count' ? Math.round(perShuttle() * S.used) : S.shuttle;
+  const total = () => effCourt() + effShuttle() + S.other;
+
+  /* ---------- Money inputs ---------- */
+  // While the field is focused it holds plain digits (nothing rewrites it mid-typing, which keeps
+  // phone keyboards happy); the dotted amount shows in a preview line and in the field once it loses focus.
+  const moneyFns = [];
+  const refreshMoney = () => moneyFns.forEach(f => f());
+  function bindMoney(id, key) {
+    const el = $('#' + id);
+    const pv = document.querySelector('[data-pv="' + key + '"]');
+    const raw = () => { el.value = S[key] ? String(S[key]) : ''; };
+    const pretty = () => { el.value = S[key] ? plain(S[key]) : ''; };
+    const preview = () => { if (pv) pv.textContent = S[key] ? '= ' + fmt(S[key]) : ''; };
+    pretty();
+    el.addEventListener('focus', () => {
+      raw(); preview();
+      setTimeout(() => { try { el.select(); } catch (e) {} }, 0);
+    });
+    el.addEventListener('blur', () => { pretty(); if (pv) pv.textContent = ''; });
+    el.addEventListener('input', () => {
+      const digits = el.value.replace(/\D/g, '').slice(0, 9);
+      if (el.value !== digits) el.value = digits;
+      S[key] = digits ? +digits : 0;
+      preview(); touch(); update(); save();
+    });
+    moneyFns.push(() => { if (document.activeElement !== el) pretty(); });
+  }
+
+  /* ---------- Cost card ---------- */
+  function renderPresets() {
+    const box = $('#presets');
+    box.innerHTML = [[2, '1 giờ'], [3, '1,5 giờ'], [4, '2 giờ'], [5, '2,5 giờ'], [6, '3 giờ'], [8, '4 giờ']]
+      .map(([n, l]) => `<button type="button" class="chip" data-n="${n}" aria-pressed="${S.slots === n}">${l}</button>`).join('');
+  }
+  function renderCostCard() {
+    $('#slotVal').textContent = S.slots;
+    renderPresets();
+    $('#slotMinus').disabled = S.slots <= 1;
+    $('#slotPlus').disabled = S.slots >= MAXSLOT;
+    document.querySelectorAll('[data-cm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cm === S.courtMode)));
+    document.querySelectorAll('[data-sm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sm === S.shuttleMode)));
+    $('#courtManual').hidden = S.courtMode !== 'manual';
+    $('#courtRate').hidden = S.courtMode !== 'rate';
+    $('#shuttleManual').hidden = S.shuttleMode !== 'manual';
+    $('#shuttleCount').hidden = S.shuttleMode !== 'count';
+    $('#courtsVal').textContent = S.courts;
+    $('#usedVal').textContent = S.used;
+    $('#courtsMinus').disabled = S.courts <= 1;
+    $('#courtsPlus').disabled = S.courts >= 9;
+    $('#usedMinus').disabled = S.used <= 0;
+    $('#courtCalc').textContent = `${fmt(S.rate)}/giờ × ${hoursText(S.slots)} × ${S.courts} sân = ${fmt(effCourt())}`;
+    const ong = Math.round(S.perTube > 0 ? S.used / S.perTube * 10 : 0) / 10;
+    $('#shuttleCalc').textContent = `Mỗi quả ${fmt(perShuttle())} · ${S.used} quả (${String(ong).replace('.', ',')} ống) = ${fmt(effShuttle())}`;
+    const t = total();
+    $('#costInfo').innerHTML = `${S.slots} ca × 30 phút = <b>${hoursText(S.slots)}</b> (${tAt(0)} – ${tAt(S.slots)}) · Tổng <b>${fmt(t)}</b> · Mỗi ca <b>${fmt(t / S.slots)}</b><br>Sân ${fmt(effCourt())} · Cầu ${fmt(effShuttle())}${S.other ? ' · Khác ' + fmt(S.other) : ''}`;
+  }
+
+  /* ---------- Players ---------- */
+  const avBg = i => `var(--a${(i % 5) + 1})`;
+
+  function renderMembers() {
+    const have = new Set(S.players.map(p => p.name.trim().toLowerCase()));
+    const list = members.filter(m => !have.has(m.toLowerCase()));
+    const box = $('#members');
+    if (!members.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<span class="lbl">Hay đi cùng:</span>` + (list.length
+      ? list.map(m => `<span class="mem"><button type="button" data-add="${esc(m)}" aria-label="Thêm ${esc(m)}">+ ${esc(m)}</button><button type="button" class="x" data-forget="${esc(m)}" aria-label="Xóa ${esc(m)} khỏi danh sách quen">×</button></span>`).join('')
+      : `<span class="hint">đã thêm hết rồi</span>`);
+  }
+
+  function bounds(p) {
+    const f = p.on.indexOf(true);
+    if (f < 0) return null;
+    return [f, p.on.lastIndexOf(true) + 1];
+  }
+
+  function renderPlayers() {
+    const box = $('#players');
+    $('#plCount').textContent = S.players.length ? `(${S.players.length} người)` : '';
+    if (!S.players.length) {
+      box.innerHTML = `<div class="empty">Chưa có ai. Thêm tên ở trên, hoặc chọn từ danh sách hay đi cùng.</div>`;
+      renderMembers();
+      return;
+    }
+    box.innerHTML = S.players.map((p, idx) => {
+      const b = bounds(p) || [0, 0];
+      const fromOpts = Array.from({ length: S.slots }, (_, i) => `<option value="${i}"${i === b[0] ? ' selected' : ''}>${tAt(i)}</option>`).join('');
+      const toOpts = Array.from({ length: S.slots }, (_, i) => `<option value="${i + 1}"${i + 1 === b[1] ? ' selected' : ''}>${tAt(i + 1)}</option>`).join('');
+      const slots = p.on.map((v, i) => `<button type="button" class="slot" data-act="tog" data-id="${p.id}" data-i="${i}" aria-pressed="${v}" aria-label="Ca ${i + 1}, ${tAt(i)}"><b>${i + 1}</b><span>${tAt(i)}</span></button>`).join('');
+      return `<div class="pl" data-pl="${p.id}">
+        <div class="pl-top">
+          <span class="av" style="background:${avBg(idx)}" aria-hidden="true">${esc((p.name.trim()[0] || '?').toUpperCase())}</span>
+          <input class="pl-name" data-name="${p.id}" value="${esc(p.name)}" maxlength="24" aria-label="Tên người chơi">
+          <div class="amt"><span data-amt="${p.id}"></span><span class="sub" data-sub="${p.id}"></span></div>
+          <button type="button" class="rm" data-act="rm" data-id="${p.id}" aria-label="Xóa ${esc(p.name)}">✕</button>
+        </div>
+        <div class="range">
+          <span>Có mặt từ</span>
+          <select data-act="from" data-id="${p.id}" aria-label="Từ lúc">${fromOpts}</select>
+          <span>đến</span>
+          <select data-act="to" data-id="${p.id}" aria-label="Đến lúc">${toOpts}</select>
+          <button type="button" class="btn ghost small" data-act="all" data-id="${p.id}">Cả buổi</button>
+        </div>
+        <div class="slots" role="group" aria-label="Các ca có mặt của ${esc(p.name)}">${slots}</div>
+        <div class="pl-adv"><button type="button" class="chip" data-act="adv" data-id="${p.id}" aria-pressed="${!!p.adv}">${p.adv ? 'Người ứng tiền sân ✓' : 'Là người ứng tiền sân'}</button></div>
+      </div>`;
+    }).join('') + '<button type="button" class="btn ghost small clearpl" data-act="clear">Xóa hết người</button>';
+    renderMembers();
+  }
+
+  /* ---------- Bank / QR ---------- */
+  const effBin = () => S.bank.bin === 'custom' ? S.bank.binCustom : S.bank.bin;
+  const bankOk = () => /^\d{6}$/.test(effBin()) && /^\d{6,19}$/.test(S.bank.acc);
+  const bankName = () => { const b = BANKS.find(x => x[1] === effBin()); return b ? b[0] : 'BIN ' + effBin(); };
+  const ddmm = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0'); };
+  const noteFor = p => [asciiText(S.bank.note).slice(0, 12).trim(), ddmm(), asciiText(p.name)].filter(Boolean).join(' ').slice(0, 25).trim();
+  function qrSvg(text) {
+    if (typeof qrcode !== 'function') return '';
+    try {
+      const q = qrcode(0, 'M'); q.addData(text); q.make();
+      const n = q.getModuleCount(), m = 4, size = n + 2 * m;
+      let d = '';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+      return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Mã QR chuyển khoản" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#ffffff"/><path d="${d}" fill="#000000"/></svg>`;
+    } catch (e) { return ''; }
+  }
+  function qrBox(p, amount) {
+    const note = noteFor(p);
+    const svg = qrSvg(vietqr(effBin(), S.bank.acc, amount, note));
+    const holder = S.bank.name.trim() ? `<span>${esc(asciiText(S.bank.name).toUpperCase())}</span>` : '';
+    return `<div class="qrbox">
+      <div class="qrimg">${svg || '<p style="line-height:1.4;padding:16px;margin:0;color:#444;font-size:.85rem">Chưa tải được thư viện tạo mã QR. Kiểm tra mạng rồi thử lại.</p>'}</div>
+      <div class="qrinfo">
+        <b>${fmt(amount)}</b>
+        <span>${esc(bankName())} · ${esc(S.bank.acc)}</span>
+        ${holder}
+        <span>Nội dung: ${esc(note)}</span>
+        <div class="share-actions"><button type="button" class="btn ghost small" data-copy="${esc(S.bank.acc)}">Chép STK</button><button type="button" class="btn ghost small" data-copy="${esc(note)}">Chép nội dung</button></div>
+      </div>
+    </div>`;
+  }
+  function copyText(t, done) {
+    const fb = () => {
+      const ta = document.createElement('textarea');
+      ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (x) {}
+      ta.remove(); done(ok);
+    };
+    try { navigator.clipboard.writeText(t).then(() => done(true), fb); } catch (x) { fb(); }
+  }
+  function syncBankUI() {
+    $('#binWrap').hidden = S.bank.bin !== 'custom';
+    $('#bankHint').textContent = bankOk()
+      ? 'Xong rồi. Mỗi người có nút QR trong phần Kết quả, đã điền sẵn số tiền và nội dung. Nhờ một người quét thử trước để chắc chắn đúng tài khoản.'
+      : 'Chọn ngân hàng và nhập số tài khoản để tạo mã QR cho từng người. Thông tin này chỉ lưu trên máy bạn.';
+  }
+  function initBank() {
+    const sel = $('#bank');
+    sel.innerHTML = '<option value="">Chọn ngân hàng</option>' + BANKS.map(([n, b]) => `<option value="${b}">${n}</option>`).join('') + '<option value="custom">Ngân hàng khác (nhập mã BIN)</option>';
+    sel.value = S.bank.bin; if (sel.value !== S.bank.bin) { sel.value = ''; S.bank.bin = ''; }
+    $('#bin').value = S.bank.binCustom; $('#acc').value = S.bank.acc; $('#accName').value = S.bank.name; $('#notePre').value = S.bank.note;
+    const digitsOnly = (el, key) => { const d = el.value.replace(/\D/g, ''); if (el.value !== d) el.value = d; S.bank[key] = d; };
+    const changed = () => { syncBankUI(); update(); save(); };
+    sel.addEventListener('change', () => { S.bank.bin = sel.value; changed(); });
+    $('#bin').addEventListener('input', e => { digitsOnly(e.target, 'binCustom'); changed(); });
+    $('#acc').addEventListener('input', e => { digitsOnly(e.target, 'acc'); changed(); });
+    $('#accName').addEventListener('input', e => { S.bank.name = e.target.value; changed(); });
+    $('#notePre').addEventListener('input', e => { S.bank.note = e.target.value; changed(); });
+    syncBankUI();
+  }
+
+  /* ---------- Results ---------- */
+  function shareText(r) {
+    const t = total();
+    const d = new Date().toLocaleDateString('vi-VN');
+    const lines = [];
+    lines.push(`🏸 Chia tiền cầu lông ${d}`);
+    lines.push(`Sân ${hoursText(S.slots)} (${tAt(0)}–${tAt(S.slots)}), ${S.slots} ca · Tổng ${fmt(t)}`);
+    const parts = [];
+    if (effCourt()) parts.push('sân ' + fmt(effCourt()));
+    if (effShuttle()) parts.push('cầu ' + fmt(effShuttle()) + (S.shuttleMode === 'count' ? ` (${S.used} quả)` : ''));
+    if (S.other) parts.push('khác ' + fmt(S.other));
+    if (parts.length > 1) lines.push('(' + parts.join(' + ') + ')');
+    lines.push('');
+    S.players.forEach((p, i) => {
+      const n = p.on.filter(Boolean).length;
+      lines.push(`• ${p.name.trim() || 'Chưa đặt tên'}: ${fmt(r.final[i])} (${n}/${S.slots} ca)${p.adv ? ' (ứng tiền sân)' : p.paid ? ' ✓' : ''}`);
+    });
+    if (S.players.some(p => p.paid && !p.adv)) {
+      const owe = S.players.filter((p, i) => !p.adv && !p.paid && r.final[i] > 0).map(p => p.name.trim() || '?');
+      lines.push('', owe.length ? `Còn thiếu: ${owe.join(', ')}` : 'Cả nhóm đã trả đủ.');
+    }
+    const empty = r.cnt.map((n, i) => n ? null : i + 1).filter(x => x);
+    if (empty.length) lines.push('', `Ca chưa ai đánh: ${empty.join(', ')} (${fmt(r.slotCost * empty.length)})`);
+    const pay = S.players.find(p => p.adv);
+    if (bankOk()) lines.push('', `Chuyển khoản${pay ? ' cho ' + (pay.name.trim() || '?') : ''}: ${bankName()} ${S.bank.acc}${S.bank.name.trim() ? ' - ' + asciiText(S.bank.name).toUpperCase() : ''}`);
+    if (S.round) lines.push('', `Đã làm tròn ${plain(S.round)}đ`);
+    return lines.join('\n');
+  }
+
+  function renderPayerSel() {
+    const sel = $('#payerSel'); if (!sel) return;
+    const cur = S.players.find(p => p.adv);
+    sel.innerHTML = '<option value="">Chưa chọn</option>' + S.players.map(p => `<option value="${p.id}"${cur === p ? ' selected' : ''}>${esc(p.name.trim() || 'Chưa đặt tên')}</option>`).join('');
+  }
+  function update() {
+    renderCostCard();
+    const r = calc(total(), S.slots, S.players, S.round);
+    lastR = r;
+    const payer = S.players.find(p => p.adv);
+    renderPayerSel();
+    $('#bankPayer').textContent = payer ? `Mọi người sẽ chuyển cho ${payer.name.trim() || 'người ứng tiền'}, nên hãy nhập tài khoản của người này.` : 'Có người trả sân trước? Chọn "Là người ứng tiền sân" ở thẻ người đó, trang sẽ tự trừ phần của họ.';
+    // per-player amounts in list
+    S.players.forEach((p, i) => {
+      const a = document.querySelector(`[data-amt="${p.id}"]`);
+      const s = document.querySelector(`[data-sub="${p.id}"]`);
+      if (a) a.textContent = fmt(r.final[i]);
+      if (s) s.textContent = p.on.filter(Boolean).length + '/' + S.slots + ' ca';
+    });
+    const box = $('#results');
+    if (!S.players.length) {
+      box.innerHTML = `<div class="empty">Thêm người chơi để xem mỗi người phải trả bao nhiêu.</div>`;
+      return;
+    }
+    const empty = r.cnt.map((n, i) => n ? -1 : i).filter(i => i >= 0);
+    const sumFinal = r.final.reduce((a, b) => a + b, 0);
+    const t = total();
+    const diff = Math.round(t - sumFinal);
+
+    let html = `<div class="rc-head"><span>HÓA ĐƠN CẦU LÔNG</span><span>${new Date().toLocaleDateString('vi-VN')}</span></div>`;
+    if (empty.length) {
+      html += `<p class="warn">${empty.length === 1 ? 'Ca ' + (empty[0] + 1) : 'Các ca ' + empty.map(i => i + 1).join(', ')} chưa có ai đánh, nên ${fmt(r.slotCost * empty.length)} của ${empty.length === 1 ? 'ca này' : 'các ca này'} chưa ai chịu. Hãy giảm số ca hoặc chọn thêm người.</p>`;
+    }
+    html += `<div class="sum"><div><small>Tổng chi phí</small><b>${fmt(t)}</b></div><div><small>Mỗi ca</small><b>${fmt(r.slotCost)}</b></div><div><small>Người chơi</small><b>${S.players.length}</b></div></div>`;
+
+    html += `<h3 class="sub-h">Ai đánh khi nào</h3><div class="strips">` + S.players.map((p, i) => {
+      const n = p.on.filter(Boolean).length;
+      return `<div class="strip-row"><span class="sn">${esc(p.name.trim() || '?')}</span><div class="strip" style="--n:${S.slots};--c:var(--b${(i % 5) + 1})" role="img" aria-label="${esc(p.name.trim() || 'Người chơi')}: ${n}/${S.slots} ca">${p.on.map(v => `<i class="${v ? 'on' : ''}"></i>`).join('')}</div></div>`;
+    }).join('') + `<div class="strip-ticks"><span></span><div class="tk"><span>${tAt(0)}</span><span>${tAt(S.slots)}</span></div></div></div>`;
+    html += `<div class="tbl"><table><thead><tr><th>Ca</th><th>Số người</th><th class="n">Mỗi người</th></tr></thead><tbody>`;
+    for (let s = 0; s < S.slots; s++) {
+      const names = S.players.filter(p => p.on[s]).map(p => p.name.trim() || '?');
+      html += `<tr class="${r.cnt[s] ? '' : 'none'}"><td>${s + 1}<small>${tAt(s)}–${tAt(s + 1)}</small></td><td>${r.cnt[s] ? r.cnt[s] + ' người' : 'Chưa có ai'}</td><td class="n">${r.cnt[s] ? fmt(r.per[s]) : '–'}</td></tr>`;
+    }
+    html += `</tbody></table></div>`;
+
+    const eq = !empty.length && S.players.length > 1 ? t / S.players.length : null;
+    if (eq != null) html += `<p class="lead">Chia đều thì mỗi người ${fmt(eq)}. Chia theo ca thì ai đánh ít trả ít hơn.</p>`;
+    const okBank = bankOk();
+    const pay = S.players.find(p => p.adv);
+    const payIdx = pay ? S.players.indexOf(pay) : -1;
+    const need = sumFinal - (payIdx >= 0 ? r.final[payIdx] : 0);
+    const paidSum = S.players.reduce((a, p, i) => a + (!p.adv && p.paid ? r.final[i] : 0), 0);
+    const pct = need > 0 ? Math.min(100, Math.round(paidSum / need * 100)) : 100;
+    const owing = S.players.filter((p, i) => !p.adv && !p.paid && r.final[i] > 0).map(p => p.name.trim() || '?');
+    const payName = pay ? (pay.name.trim() || '?') : '';
+    html += `<div class="prog"><div class="prog-top"><b>Đã thu ${fmt(paidSum)}</b><span>/ ${fmt(need)}</span></div><div class="bar" role="img" aria-label="Đã thu ${pct}%"><i style="--w:${pct}%"></i></div><small>${pay ? 'Chuyển cho ' + esc(payName) + '. ' : ''}${owing.length ? 'Còn thiếu: ' + esc(owing.join(', ')) : (need > 0 ? 'Cả nhóm đã trả đủ.' : 'Không ai cần chuyển thêm.')}</small></div>`;
+    html += `<div class="final">` + S.players.map((p, i) => {
+      const n = p.on.filter(Boolean).length, amt = r.final[i];
+      const can = okBank && amt > 0 && !p.adv, open = can && openQr === p.id;
+      let vs = '';
+      if (eq != null) { const d = amt - eq; vs = Math.abs(d) < 500 ? '<em class="vs same">ngang chia đều</em>' : d < 0 ? `<em class="vs down">nhẹ hơn ${fmt(-d)}</em>` : `<em class="vs up">nhiều hơn ${fmt(d)}</em>`; }
+      const state = p.adv ? `<span class="advbadge">Người ứng tiền sân</span>` : (VIEW ? `<span class="advbadge">${p.paid ? 'Đã trả ✓' : 'Chưa trả'}</span>` : `<button type="button" class="paid" data-paid="${p.id}" aria-pressed="${!!p.paid}">${p.paid ? 'Đã trả ✓' : 'Chưa trả'}</button>`);
+      return `<div class="fin${p.paid && !p.adv ? ' done' : ''}"><div class="row1"><span class="av" style="background:${avBg(i)}" aria-hidden="true">${esc((p.name.trim()[0] || '?').toUpperCase())}</span><span class="nm">${esc(p.name.trim() || 'Chưa đặt tên')}<small>${n}/${S.slots} ca</small>${vs}</span><span class="v">${fmt(amt)}</span></div><div class="row2">${state}${can ? `<button type="button" class="qrbtn" data-qr="${p.id}" aria-expanded="${open}" aria-label="Mã QR của ${esc(p.name.trim() || 'người này')}">QR</button>` : ''}</div>${open ? qrBox(p, amt) : ''}</div>`;
+    }).join('') + `</div>`;
+    if (!okBank) html += `<p class="hint" style="margin:-4px 0 12px">Điền thông tin nhận tiền ở thẻ phía trên để hiện nút QR cho từng người.</p>`;
+
+    if (!empty.length && diff === 0) {
+      html += `<p class="check">Tổng các phần bằng đúng tổng chi phí ${fmt(t)}.</p>`;
+    } else if (empty.length) {
+      html += `<p class="check off">Tổng các phần: ${fmt(sumFinal)}. Còn thiếu ${fmt(diff)} so với tổng chi phí vì có ca trống.</p>`;
+    } else {
+      html += `<p class="check off">Tổng các phần: ${fmt(sumFinal)}, lệch ${fmt(Math.abs(diff))} so với tổng chi phí ${fmt(t)} do làm tròn.</p>`;
+    }
+
+    if (!VIEW) html += `<div class="opts"><span>Làm tròn:</span><div class="chips" id="roundChips">` + [[1000, '1.000đ'], [500, '500đ'], [100, '100đ'], [0, 'Không']].map(([v, l]) => `<button type="button" class="chip" data-round="${v}" aria-pressed="${S.round === v}">${l}</button>`).join('') + `</div></div>`;
+
+    html += `<textarea id="shareText" readonly aria-label="Bảng tổng kết để chia sẻ"></textarea>
+      <div class="share-actions"><button type="button" class="btn" id="copyBtn">Chép bảng tổng kết</button>${VIEW ? '' : `<button type="button" class="btn ghost" id="saveBtn">${S.sessionId && hist.some(h => h.id === S.sessionId) ? 'Cập nhật sổ' : 'Lưu buổi này'}</button><button type="button" class="btn ghost" id="newBtn">Buổi mới</button>`}<span class="hint" id="copyMsg" aria-live="polite"></span></div>`;
+    box.innerHTML = html;
+    $('#shareText').value = shareText(r);
+    const ta = $('#shareText'); ta.style.height = 'auto'; ta.style.height = Math.max(150, ta.scrollHeight + 4) + 'px';
+    syncHistory();
+  }
+
+  function renderAll() { renderPlayers(); update(); }
+
+  /* ---------- Sổ ghi chép ---------- */
+  const HKEY = 'bm_hist_v1';
+  let hist = [], delArm = null;
+  const nk = n => String(n || '').trim().toLowerCase();
+  function loadHist() { try { const h = JSON.parse(localStorage.getItem(HKEY)); if (Array.isArray(h)) hist = h.filter(x => x && Array.isArray(x.players)); } catch (e) {} }
+  function persistHist() { if (VIEW) return; try { localStorage.setItem(HKEY, JSON.stringify(hist)); } catch (e) {} schedulePush(); }
+  function snapshot(r) {
+    return {
+      costs: { court: effCourt(), shuttle: effShuttle(), other: S.other }, total: total(), slots: S.slots, start: S.start, round: S.round,
+      payer: (S.players.find(p => p.adv) || { name: '' }).name.trim(),
+      players: S.players.map((p, i) => ({ name: p.name.trim() || '?', on: p.on.slice(), paid: !!(p.paid || p.adv), adv: !!p.adv, amount: r.final[i] }))
+    };
+  }
+  function saveSession() {
+    if (!lastR || !S.players.length) return;
+    if (!S.sessionId) S.sessionId = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const snap = snapshot(lastR);
+    const i = hist.findIndex(h => h.id === S.sessionId);
+    if (i >= 0) hist[i] = Object.assign({}, hist[i], snap);
+    else hist.unshift(Object.assign({ id: S.sessionId, ts: Date.now(), date: new Date().toLocaleDateString('vi-VN') }, snap));
+    hist = hist.slice(0, 120);
+    persistHist(); save(); renderHistory();
+  }
+  function syncHistory() {
+    if (VIEW) return;
+    if (!S.sessionId || !lastR || !S.players.length) return;
+    const i = hist.findIndex(h => h.id === S.sessionId);
+    if (i < 0) return;
+    const next = Object.assign({}, hist[i], snapshot(lastR));
+    if (JSON.stringify(next) === JSON.stringify(hist[i])) return;
+    hist[i] = next; persistHist(); renderHistory();
+  }
+  function renderHistory() {
+    const box = $('#history');
+    $('#histCount').textContent = hist.length ? `(${hist.length} buổi)` : '';
+    if (!hist.length) {
+      box.innerHTML = `<div class="empty">Chưa lưu buổi nào. Bấm "Lưu buổi này" ở phần Kết quả, sổ sẽ nhớ ai còn nợ tiền và tổng tiền của từng người theo tháng.</div>`;
+      return;
+    }
+    const debt = new Map();
+    hist.forEach(h => h.players.forEach(p => {
+      if (!p.paid && p.amount > 0) { const k = nk(p.name) + '|' + nk(h.payer), d = debt.get(k) || { name: p.name, payer: h.payer || '', owed: 0, n: 0 }; d.owed += p.amount; d.n++; debt.set(k, d); }
+    }));
+    let html = `<h3 class="sub-h">Ai còn nợ</h3>`;
+    if (!debt.size) html += `<p class="hint hist-sec">Không ai còn nợ, cả nhóm đã trả đủ.</p>`;
+    else html += `<div class="hist-sec">` + [...debt.entries()].sort((a, b) => b[1].owed - a[1].owed).map(([k, d]) => `<div class="debt"><span class="nm">${esc(d.name)}<small>${d.n} buổi chưa trả${d.payer ? ' cho ' + esc(d.payer) : ''}</small></span><span class="v">${fmt(d.owed)}</span><button type="button" class="btn ghost small" data-settle="${esc(k)}">Đã thu hết</button></div>`).join('') + `</div>`;
+
+    const now = new Date(), ym = t => { const x = new Date(t); return x.getFullYear() + '-' + x.getMonth(); };
+    const mon = new Map(); let monN = 0, monTotal = 0;
+    hist.filter(h => ym(h.ts) === ym(now)).forEach(h => {
+      monN++; monTotal += h.total;
+      h.players.forEach(p => { const k = nk(p.name), m = mon.get(k) || { name: p.name, n: 0, sum: 0, un: 0 }; m.n++; m.sum += p.amount; if (!p.paid) m.un += p.amount; mon.set(k, m); });
+    });
+    html += `<h3 class="sub-h">Tháng ${now.getMonth() + 1}/${now.getFullYear()}</h3><p class="lead">${monN} buổi · tổng chi ${fmt(monTotal)}</p>`;
+    if (mon.size) html += `<div class="tbl hist-sec"><table><thead><tr><th>Tên</th><th class="n">Buổi</th><th class="n">Tổng</th><th class="n">Chưa trả</th></tr></thead><tbody>` + [...mon.values()].sort((a, b) => b.sum - a.sum).map(m => `<tr><td>${esc(m.name)}</td><td class="n">${m.n}</td><td class="n">${fmt(m.sum)}</td><td class="n">${m.un ? fmt(m.un) : '–'}</td></tr>`).join('') + `</tbody></table></div>`;
+
+    html += `<h3 class="sub-h">Các buổi đã lưu</h3><p class="hint" style="margin:0 0 8px">Chạm vào tên để đánh dấu đã trả.</p>`;
+    html += hist.slice(0, 20).map(h => `<div class="hs${h.id === S.sessionId ? ' cur' : ''}"><div class="hs-head"><span>${esc(h.date)}</span><small>${hoursText(h.slots)} · ${h.players.length} người · ${fmt(h.total)}${h.payer ? ' · ' + esc(h.payer) + ' ứng' : ''}</small></div><div class="hchips">` + h.players.map((p, i) => p.adv ? `<span class="hchip adv">${esc(p.name)} ${fmt(p.amount)} · ứng</span>` : `<button type="button" class="hchip" data-h="${h.id}" data-i="${i}" aria-pressed="${!!p.paid}">${p.paid ? '✓ ' : ''}${esc(p.name)} ${fmt(p.amount)}</button>`).join('') + `</div><div class="hs-act"><button type="button" class="btn ghost small" data-hopen="${h.id}">Mở lại</button><button type="button" class="btn ghost small" data-hdel="${h.id}">${delArm === h.id ? 'Bấm lần nữa để xóa' : 'Xóa'}</button></div></div>`).join('');
+    if (hist.length > 20) html += `<p class="hint">Đang hiện 20 buổi gần nhất, tổng cộng ${hist.length} buổi.</p>`;
+    box.innerHTML = html;
+  }
+  function loadEntry(h) {
+    S.court = h.costs.court; S.courtMode = 'manual';
+    S.shuttle = h.costs.shuttle; S.shuttleMode = 'manual';
+    S.other = h.costs.other; S.slots = h.slots; S.start = h.start; S.round = h.round;
+    S.players = h.players.map(p => { const o = mk(p.name, p.on.slice()); o.adv = !!p.adv; o.paid = !!p.paid && !p.adv; return o; });
+    S.players.forEach(p => fit(p, S.slots));
+    S.sessionId = h.id; S.sample = false; openQr = null;
+    $('#sampleBanner').hidden = true; $('#start').value = S.start;
+    refreshMoney(); renderAll(); save();
+    try { $('#h-cost').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  }
+  function newSession() {
+    if (VIEW) return;
+    const has = S.players.length > 0;
+    if (!confirm('Bắt đầu buổi mới?\n\nToàn bộ số liệu buổi hiện tại (chi phí, người chơi, ai đã trả) sẽ bị xóa sạch.' + (has ? ' Buổi này được lưu vào Sổ ghi chép trước khi xóa.' : '') + (ROOM ? '\nNgười trong phòng sẽ thấy bảng trống.' : '') + '\n\nThông tin ngân hàng, giá ống cầu và giá sân theo giờ được giữ lại.')) return;
+    if (has && lastR && total() > 0) saveSession();
+    Object.assign(S, { court: 0, shuttle: 0, other: 0, slots: 4, start: '18:00', used: 0, courts: 1, players: [], sessionId: null, sample: false });
+    openQr = null; delArm = null;
+    $('#start').value = S.start; refreshMoney(); $('#sampleBanner').hidden = true;
+    renderAll(); renderHistory(); save();
+  }
+
+  /* ---------- Events ---------- */
+  $('#slotMinus').addEventListener('click', () => { setSlots(S.slots - 1); touch(); renderAll(); save(); });
+  $('#slotPlus').addEventListener('click', () => { setSlots(S.slots + 1); touch(); renderAll(); save(); });
+  $('#presets').addEventListener('click', e => {
+    const b = e.target.closest('[data-n]'); if (!b) return;
+    setSlots(+b.dataset.n); touch(); renderAll(); save();
+  });
+  document.querySelectorAll('[data-cm]').forEach(b => b.addEventListener('click', () => { S.courtMode = b.dataset.cm; touch(); update(); save(); }));
+  document.querySelectorAll('[data-sm]').forEach(b => b.addEventListener('click', () => { S.shuttleMode = b.dataset.sm; touch(); update(); save(); }));
+  $('#courtsMinus').addEventListener('click', () => { S.courts = Math.max(1, S.courts - 1); touch(); update(); save(); });
+  $('#courtsPlus').addEventListener('click', () => { S.courts = Math.min(9, S.courts + 1); touch(); update(); save(); });
+  $('#usedMinus').addEventListener('click', () => { S.used = Math.max(0, S.used - 1); touch(); update(); save(); });
+  $('#usedPlus').addEventListener('click', () => { S.used = Math.min(999, S.used + 1); touch(); update(); save(); });
+  $('#usedTube').addEventListener('click', () => { S.used = Math.min(999, S.used + Math.max(1, S.perTube)); touch(); update(); save(); });
+  $('#start').addEventListener('input', e => { S.start = e.target.value || '18:00'; touch(); renderAll(); save(); });
+
+  function addPlayer(name) {
+    name = name.trim(); if (!name) return;
+    S.players.push(mk(name, Array(S.slots).fill(true)));
+    if (!members.some(m => m.toLowerCase() === name.toLowerCase())) { members.push(name); saveMembers(); }
+    touch(); renderAll(); save();
+  }
+  $('#addForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = $('#newName'); addPlayer(inp.value); inp.value = ''; inp.focus();
+  });
+  $('#members').addEventListener('click', e => {
+    const a = e.target.closest('[data-add]'), f = e.target.closest('[data-forget]');
+    if (a) addPlayer(a.dataset.add);
+    if (f) { members = members.filter(m => m !== f.dataset.forget); saveMembers(); renderMembers(); }
+  });
+
+  const byId = id => S.players.find(p => p.id === +id);
+  $('#players').addEventListener('click', e => {
+    if (e.target.closest('[data-act="clear"]')) { S.players = []; S.sessionId = null; touch(); renderAll(); save(); return; }
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const p = byId(b.dataset.id); if (!p) return;
+    const act = b.dataset.act;
+    if (act === 'tog') p.on[+b.dataset.i] = !p.on[+b.dataset.i];
+    else if (act === 'all') p.on = Array(S.slots).fill(true);
+    else if (act === 'rm') S.players = S.players.filter(x => x !== p);
+    else if (act === 'adv') { const on = !p.adv; S.players.forEach(x => { x.adv = false; }); p.adv = on; }
+    else return;
+    touch(); renderAll(); save();
+  });
+  $('#players').addEventListener('change', e => {
+    const s = e.target.closest('select[data-act]'); if (!s) return;
+    const p = byId(s.dataset.id); if (!p) return;
+    const cur = bounds(p) || [0, S.slots];
+    let from = cur[0], to = cur[1];
+    if (s.dataset.act === 'from') { from = +s.value; if (to <= from) to = Math.min(S.slots, from + 1); if (to <= from) from = to - 1; }
+    else { to = +s.value; if (from >= to) from = Math.max(0, to - 1); }
+    p.on = p.on.map((_, i) => i >= from && i < to);
+    touch(); renderAll(); save();
+  });
+  $('#players').addEventListener('input', e => {
+    const n = e.target.closest('[data-name]'); if (!n) return;
+    const p = byId(n.dataset.name); if (!p) return;
+    p.name = n.value; touch();
+    const av = n.closest('.pl').querySelector('.av'); if (av) av.textContent = (p.name.trim()[0] || '?').toUpperCase();
+    update(); save();
+  });
+  $('#players').addEventListener('focusout', e => { if (e.target.closest('[data-name]')) renderMembers(); });
+
+  $('#results').addEventListener('click', e => {
+    const q = e.target.closest('[data-qr]');
+    if (q) { openQr = openQr === +q.dataset.qr ? null : +q.dataset.qr; update(); return; }
+    const cp = e.target.closest('[data-copy]');
+    if (cp) {
+      const old = cp.textContent;
+      copyText(cp.dataset.copy, ok => { cp.textContent = ok ? 'Đã chép' : 'Chưa chép được'; setTimeout(() => { cp.textContent = old; }, 1800); });
+      return;
+    }
+    const r = e.target.closest('[data-round]');
+    if (r) { S.round = +r.dataset.round; touch(); update(); save(); return; }
+    const pd = e.target.closest('[data-paid]');
+    if (pd) { const pl = byId(pd.dataset.paid); if (pl) { pl.paid = !pl.paid; touch(); update(); save(); } return; }
+    if (e.target.closest('#saveBtn')) {
+      saveSession(); update();
+      const m = $('#copyMsg'); if (m) { m.textContent = 'Đã ghi vào Sổ ghi chép.'; setTimeout(() => { const m2 = $('#copyMsg'); if (m2) m2.textContent = ''; }, 3000); }
+      return;
+    }
+    if (e.target.closest('#newBtn')) { newSession(); return; }
+    if (e.target.closest('#copyBtn')) {
+      const ta = $('#shareText'), msg = $('#copyMsg');
+      const done = ok => { msg.textContent = ok ? 'Đã chép, dán vào nhóm chat nhé.' : 'Chưa chép được, hãy giữ vào khung bên trên để chép.'; setTimeout(() => { const m = $('#copyMsg'); if (m) m.textContent = ''; }, 3000); };
+      const fallback = () => { ta.focus(); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} done(ok); };
+      try { navigator.clipboard.writeText(ta.value).then(() => done(true), fallback); } catch (x) { fallback(); }
+    }
+  });
+
+  $('#clearSample').addEventListener('click', () => {
+    S.court = S.shuttle = S.other = 0; S.used = 0; S.players = []; S.sessionId = null; S.sample = false;
+    refreshMoney();
+    $('#sampleBanner').hidden = true; renderAll(); save();
+  });
+
+  $('#history').addEventListener('click', e => {
+    const chip = e.target.closest('[data-h]');
+    if (chip) {
+      const h = hist.find(x => x.id === chip.dataset.h), i = +chip.dataset.i; if (!h || !h.players[i]) return;
+      h.players[i].paid = !h.players[i].paid;
+      persistHist();
+      if (h.id === S.sessionId && S.players[i]) { S.players[i].paid = h.players[i].paid; save(); renderAll(); }
+      renderHistory(); return;
+    }
+    const st = e.target.closest('[data-settle]');
+    if (st) {
+      const k = st.dataset.settle;
+      hist.forEach(h => h.players.forEach((p, i) => { if (nk(p.name) + '|' + nk(h.payer) === k) { p.paid = true; if (h.id === S.sessionId && S.players[i]) S.players[i].paid = true; } }));
+      persistHist(); save(); renderAll(); renderHistory(); return;
+    }
+    const op = e.target.closest('[data-hopen]');
+    if (op) { const h = hist.find(x => x.id === op.dataset.hopen); if (h) loadEntry(h); return; }
+    const dl = e.target.closest('[data-hdel]');
+    if (dl) {
+      const id = dl.dataset.hdel;
+      if (delArm === id) { hist = hist.filter(h => h.id !== id); if (S.sessionId === id) { S.sessionId = null; save(); update(); } delArm = null; persistHist(); }
+      else { delArm = id; setTimeout(() => { if (delArm === id) { delArm = null; renderHistory(); } }, 3000); }
+      renderHistory();
+    }
+  });
+
+  /* ---------- Phòng chia sẻ ---------- */
+  const RKEY = 'bm_room_v1';
+  const roomUI = { form: null, err: '', busy: false, gateCode: '' };
+  let net = 'idle', dirty = false, pushing = false, pushTimer = null, pushSeq = 0, pulling = false;
+
+  function savedRoom() { try { const r = JSON.parse(localStorage.getItem(RKEY)); if (r && r.code && r.role) return r; } catch (e) {} return null; }
+  function storeRoom() {
+    try {
+      if (ROOM) localStorage.setItem(RKEY, JSON.stringify({ code: ROOM.code, role: ROOM.role, pass: ROOM.pass || '', hostKey: ROOM.hostKey || '', name: ROOM.name || '' }));
+      else localStorage.removeItem(RKEY);
+    } catch (e) {}
+  }
+  function urlRoom() {
+    const m = /^\/r\/([A-Za-z0-9]{4,12})\/?$/.exec(location.pathname); if (!m) return null;
+    let pass = ''; try { pass = decodeURIComponent(location.hash.replace(/^#/, '')); } catch (e) {}
+    return { code: m[1].toUpperCase(), pass };
+  }
+  // Quyết định ngay từ đầu: đây là chủ phòng, người xem, hay đang dùng riêng trên máy.
+  function preRoom() {
+    const u = urlRoom(), saved = savedRoom();
+    if (u) {
+      if (saved && saved.code === u.code && saved.role === 'host') ROOM = Object.assign({}, saved);
+      else if (u.pass) ROOM = { code: u.code, role: 'viewer', pass: u.pass, name: '' };
+      else if (saved && saved.code === u.code) ROOM = Object.assign({}, saved);
+      else { roomUI.gateCode = u.code; roomUI.form = 'join'; VIEW = true; }
+    } else if (saved) ROOM = Object.assign({}, saved);
+    if (ROOM && ROOM.role === 'viewer') VIEW = true;
+    document.body.classList.toggle('viewer', VIEW);
+  }
+
+  async function rawCall(code, method, headers, body, qs) {
+    const r = await fetch('/api/rooms' + (code ? '/' + code : '') + (qs || ''), {
+      method, headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {}), body: body ? JSON.stringify(body) : undefined, cache: 'no-store'
+    });
+    let data = {}; try { data = await r.json(); } catch (e) {}
+    return { status: r.status, data };
+  }
+  const authH = () => ROOM.role === 'host' ? { 'x-host-key': ROOM.hostKey } : { 'x-pass': ROOM.pass };
+  function setNet(v) { if (net !== v) { net = v; renderRoom(); } }
+
+  function syncBankInputs() {
+    const sel = $('#bank'); sel.value = S.bank.bin; if (sel.value !== S.bank.bin) { sel.value = ''; S.bank.bin = ''; }
+    $('#bin').value = S.bank.binCustom; $('#acc').value = S.bank.acc; $('#accName').value = S.bank.name; $('#notePre').value = S.bank.note;
+    syncBankUI();
+  }
+  function applyRemote(data) {
+    applying = true;
+    const keepIdx = S.players.findIndex(p => p.id === openQr);
+    if (data.session && Array.isArray(data.session.players)) {
+      applyState(data.session);
+      S.bank = Object.assign({ bin: '', binCustom: '', acc: '', name: '', note: 'Cau long' }, S.bank || {});
+    }
+    if (Array.isArray(data.hist)) {
+      hist = data.hist.filter(x => x && Array.isArray(x.players));
+      try { if (!VIEW) localStorage.setItem(HKEY, JSON.stringify(hist)); } catch (e) {}
+    }
+    openQr = keepIdx >= 0 && S.players[keepIdx] ? S.players[keepIdx].id : null;
+    if (!VIEW) { try { localStorage.setItem(KEY, JSON.stringify(serial())); } catch (e) {} }
+    $('#start').value = S.start; syncBankInputs(); refreshMoney();
+    $('#sampleBanner').hidden = VIEW || !S.sample;
+    renderAll(); renderHistory();
+    applying = false;
+  }
+
+  function roomLost(msg) {
+    const wasView = VIEW, code = ROOM && ROOM.code;
+    ROOM = null; storeRoom(); roomUI.err = msg; net = 'idle';
+    if (wasView) { roomUI.gateCode = code || ''; roomUI.form = 'join'; document.body.classList.remove('ready'); }
+    else { VIEW = false; document.body.classList.remove('viewer'); try { history.replaceState(null, '', '/'); } catch (e) {} }
+    renderRoom();
+  }
+
+  async function pull(first) {
+    if (!ROOM || pulling) return;
+    pulling = true;
+    try {
+      const { status, data } = await rawCall(ROOM.code, 'GET', authH(), null, '?since=' + (first ? 0 : (ROOM.version || 0)));
+      if (status === 200) {
+        ROOM.role = data.role;
+        if (data.unchanged) { /* không có gì mới */ }
+        else if (ROOM.role === 'host' && (dirty || pushing) && !first) { /* thay đổi của mình sắp được đẩy lên */ }
+        else { ROOM.version = data.version; ROOM.name = data.name || ROOM.name; applyRemote(data); }
+        storeRoom();
+        document.body.classList.add('ready');
+        if (net === 'err' || net === 'idle') net = 'ok';
+        renderRoom();
+      } else if (status === 404 || status === 403) roomLost(data.message || 'Không vào được phòng.');
+      else setNet('err');
+    } catch (e) { setNet('err'); }
+    pulling = false;
+  }
+
+  function schedulePush() {
+    if (applying || VIEW || !ROOM || ROOM.role !== 'host') return;
+    dirty = true; pushSeq++;
+    clearTimeout(pushTimer); pushTimer = setTimeout(pushNow, 700);
+    setNet('saving');
+  }
+  async function pushNow() {
+    if (!ROOM || ROOM.role !== 'host') return;
+    if (pushing) { clearTimeout(pushTimer); pushTimer = setTimeout(pushNow, 500); return; }
+    pushing = true; const seq = pushSeq;
+    try {
+      const { status, data } = await rawCall(ROOM.code, 'PUT', authH(), { session: serial(), hist: hist, name: ROOM.name });
+      if (status === 200) { ROOM.version = data.version; if (seq === pushSeq) dirty = false; setNet(dirty ? 'saving' : 'ok'); }
+      else if (status === 403 || status === 404) roomLost(data.message || 'Phòng không còn nữa.');
+      else { setNet('err'); pushTimer = setTimeout(pushNow, 5000); }
+    } catch (e) { setNet('err'); pushTimer = setTimeout(pushNow, 5000); }
+    pushing = false;
+  }
+
+  async function createRoom(name, pass) {
+    pass = pass.trim();
+    if (pass.length < 4) return { error: 'Mật khẩu cần ít nhất 4 ký tự.' };
+    const { status, data } = await rawCall('', 'POST', {}, { name: name.trim(), pass, session: serial(), hist });
+    if (status !== 200) return { error: data.message || 'Không tạo được phòng.' };
+    ROOM = { code: data.code, role: 'host', pass, hostKey: data.hostKey, name: name.trim() || 'Buổi cầu lông', version: data.version };
+    net = 'ok'; storeRoom();
+    try { history.replaceState(null, '', '/r/' + data.code); } catch (e) {}
+    return {};
+  }
+  async function joinRoom(code, secret) {
+    code = code.trim().toUpperCase(); secret = secret.trim();
+    if (!code || !secret) return { error: 'Nhập mã phòng và mật khẩu.' };
+    const isHost = /^[0-9a-f]{24}$/i.test(secret);
+    const { status, data } = await rawCall(code, 'GET', isHost ? { 'x-host-key': secret.toLowerCase() } : { 'x-pass': secret }, null, '?since=0');
+    if (status !== 200) return { error: data.message || 'Không vào được phòng.' };
+    const asHost = data.role === 'host';
+    if (asHost && !VIEW && S.players.length && !S.sample && !confirm('Dữ liệu đang có trên máy này sẽ được thay bằng dữ liệu của phòng. Tiếp tục?')) return { error: 'Đã hủy.' };
+    ROOM = { code, role: data.role, pass: asHost ? '' : secret, hostKey: asHost ? secret.toLowerCase() : '', name: data.name, version: data.version };
+    VIEW = !asHost; net = 'ok';
+    document.body.classList.toggle('viewer', VIEW); document.body.classList.add('ready');
+    storeRoom();
+    try { history.replaceState(null, '', '/r/' + code + (VIEW ? '#' + encodeURIComponent(secret) : '')); } catch (e) {}
+    applyRemote(data);
+    return {};
+  }
+  function leaveRoom() { ROOM = null; storeRoom(); location.href = '/'; }
+
+  function renderRoom() {
+    const box = $('#roomBox'); if (!box) return;
+    const u = roomUI;
+    const errH = u.err ? `<p class="warn" style="margin:12px 0 0">${esc(u.err)}</p>` : '';
+    const dd = new Date();
+    const joinForm = (code, cancel) => `<form class="roomform" data-roomform="join"><div class="fields"><label class="f">Mã phòng<span class="inp"><input name="code" value="${esc(code)}" maxlength="12" autocomplete="off" style="text-transform:uppercase;font-size:1rem"></span></label><label class="f">Mật khẩu<span class="inp"><input name="pass" autocomplete="off" placeholder="Mật khẩu xem" style="font-size:1rem"></span></label></div><div class="share-actions"><button class="btn" type="submit">Vào phòng</button>${cancel ? '<button type="button" class="btn ghost" data-rf="cancel">Hủy</button>' : ''}</div></form>`;
+    let h = '';
+    if (ROOM) {
+      const host = ROOM.role === 'host';
+      const link = location.origin + '/r/' + ROOM.code + (ROOM.pass ? '#' + encodeURIComponent(ROOM.pass) : '');
+      const st = { ok: 'Đã đồng bộ', saving: 'Đang lưu…', err: 'Mất kết nối, đang thử lại…', idle: 'Đang kết nối…' }[net] || '';
+      h += `<div class="roomhead"><div><b class="rname">${esc(ROOM.name || 'Phòng')}</b><span class="rcode">Mã phòng <b>${esc(ROOM.code)}</b></span></div><span class="rstat ${net}">${st}</span></div>`;
+      if (host) {
+        h += `<p class="hint" style="margin:10px 0 0">Bạn là chủ phòng. Gửi link mời vào nhóm chat, ai mở link sẽ thấy bảng chia tiền và tự cập nhật khi bạn sửa. Mã chủ phòng để mở lại phòng trên máy khác, đừng đưa cho người khác.${ROOM.pass ? '' : ' Máy này chưa có mật khẩu xem, hãy bấm "Đổi mật khẩu xem" để đặt lại và lấy link.'}</p>`;
+        if (ROOM.pass) h += `<p class="info" style="margin-top:10px">Mật khẩu xem: <b>${esc(ROOM.pass)}</b></p>`;
+        h += `<div class="share-actions">${ROOM.pass ? '<button type="button" class="btn" data-rc="link">Chép link mời</button>' : ''}<button type="button" class="btn ghost" data-rc="code">Chép mã phòng</button><button type="button" class="btn ghost" data-rc="hostkey">Chép mã chủ phòng</button></div>`;
+        h += `<div class="share-actions"><button type="button" class="btn lav small" data-rc="pass">Đổi mật khẩu xem</button><button type="button" class="btn lav small" data-rc="leave">Rời phòng</button><button type="button" class="btn lav small" data-rc="close">Đóng phòng</button></div>`;
+      } else {
+        h += `<p class="hint" style="margin:10px 0 0">Bạn đang xem ở chế độ chỉ xem. Trang tự cập nhật khi chủ phòng sửa, không cần tải lại.</p><div class="share-actions"><button type="button" class="btn lav small" data-rc="leave">Rời phòng</button></div>`;
+      }
+    } else if (VIEW) {
+      h += `<p class="hint" style="margin:0">Nhập mật khẩu do chủ phòng gửi để xem bảng chia tiền.</p>` + joinForm(u.gateCode, false);
+    } else if (u.form === 'create') {
+      const dn = 'Cầu lông ' + String(dd.getDate()).padStart(2, '0') + '/' + String(dd.getMonth() + 1).padStart(2, '0');
+      h += `<form class="roomform" data-roomform="create"><div class="fields"><label class="f">Tên phòng<span class="inp"><input name="name" value="${esc(dn)}" maxlength="40" autocomplete="off" style="font-size:1rem"></span></label><label class="f">Mật khẩu xem (từ 4 ký tự)<span class="inp"><input name="pass" autocomplete="off" placeholder="vd: 1234" style="font-size:1rem"></span></label></div><div class="share-actions"><button class="btn" type="submit">Tạo phòng</button><button type="button" class="btn ghost" data-rf="cancel">Hủy</button></div></form>`;
+    } else if (u.form === 'join') {
+      h += joinForm('', true);
+    } else {
+      h += `<p class="hint" style="margin:0">Tạo phòng để cả nhóm xem được bảng chia tiền trên điện thoại của mình. Chỉ người có mật khẩu mới vào được, chỉ chủ phòng mới sửa được.</p><div class="share-actions"><button type="button" class="btn" data-rf="create">Tạo phòng</button><button type="button" class="btn ghost" data-rf="join">Vào phòng</button></div>`;
+    }
+    box.innerHTML = h + errH;
+    const ft = $('#footTxt');
+    if (ft) ft.textContent = ROOM ? 'Phòng được lưu trên máy chủ, chỉ ai có mật khẩu mới xem được.' : 'Dữ liệu được nhớ trên máy bạn. Muốn cả nhóm cùng xem thì tạo phòng ở trên.';
+  }
+
+  $('#roomBox').addEventListener('click', e => {
+    const rf = e.target.closest('[data-rf]');
+    if (rf) { roomUI.form = rf.dataset.rf === 'cancel' ? null : rf.dataset.rf; roomUI.err = ''; renderRoom(); return; }
+    const rc = e.target.closest('[data-rc]'); if (!rc || !ROOM) return;
+    const a = rc.dataset.rc, old = rc.textContent;
+    const copy = t => copyText(t, ok => { rc.textContent = ok ? 'Đã chép' : 'Chưa chép được'; setTimeout(() => { rc.textContent = old; }, 1800); });
+    if (a === 'link') copy(location.origin + '/r/' + ROOM.code + '#' + encodeURIComponent(ROOM.pass));
+    else if (a === 'code') copy(ROOM.code);
+    else if (a === 'hostkey') copy(ROOM.hostKey);
+    else if (a === 'leave') { if (confirm('Rời phòng? Trên máy này sẽ quay về chế độ dùng riêng.')) leaveRoom(); }
+    else if (a === 'pass') {
+      const p = (prompt('Mật khẩu xem mới (4 ký tự trở lên). Người đang xem sẽ phải nhập lại mật khẩu mới:') || '').trim();
+      if (!p) return;
+      if (p.length < 4) { alert('Mật khẩu cần ít nhất 4 ký tự.'); return; }
+      rawCall(ROOM.code, 'PUT', authH(), { pass: p }).then(r => { if (r.status === 200) { ROOM.pass = p; ROOM.version = r.data.version; storeRoom(); renderRoom(); } else alert(r.data.message || 'Chưa đổi được.'); }).catch(() => alert('Mất kết nối, thử lại sau.'));
+    } else if (a === 'close') {
+      if (!confirm('Đóng phòng? Link mời sẽ không dùng được nữa và dữ liệu trong phòng bị xóa trên máy chủ.')) return;
+      rawCall(ROOM.code, 'DELETE', authH()).then(() => leaveRoom()).catch(() => alert('Mất kết nối, thử lại sau.'));
+    }
+  });
+  $('#roomBox').addEventListener('submit', async e => {
+    const f = e.target.closest('[data-roomform]'); if (!f) return;
+    e.preventDefault();
+    if (roomUI.busy) return;
+    roomUI.busy = true; roomUI.err = '';
+    const fd = new FormData(f);
+    try {
+      const res = f.dataset.roomform === 'create' ? await createRoom(String(fd.get('name') || ''), String(fd.get('pass') || '')) : await joinRoom(String(fd.get('code') || ''), String(fd.get('pass') || ''));
+      if (res.error) roomUI.err = res.error; else roomUI.form = null;
+    } catch (x) { roomUI.err = 'Không kết nối được máy chủ. Hãy mở trang bằng địa chỉ web của ứng dụng.'; }
+    roomUI.busy = false; renderRoom();
+  });
+
+  $('#resetAll').addEventListener('click', async () => {
+    if (VIEW) return;
+    if (!confirm('Xóa TOÀN BỘ dữ liệu: buổi hiện tại, Sổ ghi chép, danh sách hay đi cùng và thông tin ngân hàng?' + (ROOM ? '\nDữ liệu trong phòng cũng bị xóa.' : '') + '\n\nKhông khôi phục được.')) return;
+    Object.assign(S, { court: 0, shuttle: 0, other: 0, slots: 4, start: '18:00', round: 100, sample: false, courtMode: 'manual', rate: 0, courts: 1, shuttleMode: 'count', tubePrice: 0, perTube: 12, used: 0, sessionId: null, bank: { bin: '', binCustom: '', acc: '', name: '', note: 'Cau long' }, players: [] });
+    hist = []; members = [];
+    try { localStorage.setItem(KEY, JSON.stringify(serial())); localStorage.setItem(HKEY, '[]'); localStorage.setItem(MKEY, '[]'); } catch (e) {}
+    if (ROOM && ROOM.role === 'host') { clearTimeout(pushTimer); dirty = true; await pushNow(); }
+    location.reload();
+  });
+
+  async function startRoom() {
+    renderRoom();
+    if (ROOM) await pull(true);
+    setInterval(() => { if (!document.hidden && ROOM) pull(false); }, 4000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && ROOM) pull(false); });
+  }
+
+  $('#payerSel').addEventListener('change', e => {
+    if (VIEW) return;
+    S.players.forEach(x => { x.adv = false; });
+    const p = byId(e.target.value); if (p) p.adv = true;
+    touch(); renderAll(); save();
+  });
+
+  /* ---------- Boot ---------- */
+  preRoom();
+  load(); loadMembers();
+  S.bank = Object.assign({ bin: '', binCustom: '', acc: '', name: '', note: 'Cau long' }, S.bank || {});
+  $('#start').value = S.start;
+  bindMoney('court', 'court'); bindMoney('shuttle', 'shuttle'); bindMoney('other', 'other');
+  bindMoney('rate', 'rate'); bindMoney('tubePrice', 'tubePrice'); bindMoney('perTube', 'perTube');
+  loadHist();
+  $('#sampleBanner').hidden = !S.sample;
+  initBank();
+  renderAll();
+  renderHistory();
+  startRoom();
+})();
+</script>
+
+</body></html>
